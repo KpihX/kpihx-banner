@@ -1,0 +1,60 @@
+[project]
+name = "kpihx-banner"
+version = "0.1.0"
+description = "Deterministic LinkedIn banner renderer for the KπX journey — 10 art directions from a π lattice, SVG to PNG, fully local"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "KpihX", email = "kapoivha@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.5.3",
+    "pillow>=12.3.0",
+    "pyshp>=3.1.6",
+    "resvg-py>=0.5.0",
+    "rich>=15.0.0",
+    "scikit-image>=0.26.0",
+    "scipy>=1.18.1",
+    "typer>=0.27.2",
+]
+
+[project.scripts]
+kpihx-banner = "kpihx_banner:main"
+
+[build-system]
+requires = ["uv_build>=0.10.3,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "PIE", "RUF"]
+ignore = [
+    # The milestone and palette tables read as `dict(...)` calls on purpose: the
+    # keyword names are the schema and they are scanned by eye, not by a parser.
+    "C408",
+    # typer's whole API is function calls in argument defaults. Unavoidable.
+    "B008",
+    # This project assembles SVG from long f-string fragments. `ruff format`
+    # already wraps everything it can; what remains are single string literals
+    # that no formatter can split, and splitting them by hand would only move the
+    # SVG attribute soup around. The formatter stays the enforcement layer.
+    "E501",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests import private helpers on purpose (`_wanted`, `_missing_logos`).
+"tests/*" = ["SLF001"]
+
+[tool.pyright]
+include = ["src"]
+venvPath = "."
+venv = ".venv"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
